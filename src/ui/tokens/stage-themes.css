@@ -1,0 +1,105 @@
+/*
+ * Semantic Stage Theme tokens driving the single-skeleton UI across
+ * Cartoon Championship ("arena"), Late-Night Comedy Club ("neon"),
+ * and Paper-Cutout Theater ("paper"). All foreground/surface pairs
+ * maintain >= 4.5:1 WCAG AA contrast.
+ */
+
+:root,
+[data-stage-theme="arena"] {
+  --pf-canvas: #fff8e7;
+  --pf-surface: #ffffff;
+  --pf-surface-raised: #fff0cc;
+  --pf-ink: #18130f;
+  --pf-muted: #594d42;
+  --pf-accent: #c92a2a;
+  --pf-accent-ink: #ffffff;
+  --pf-accent-2: #1d4ed8;
+  --pf-accent-2-ink: #ffffff;
+  --pf-gold: #f59f00;
+  --pf-gold-ink: #18130f;
+  --pf-success: #166534;
+  --pf-success-ink: #ffffff;
+  --pf-warning: #b45309;
+  --pf-warning-ink: #ffffff;
+  --pf-danger: #b91c1c;
+  --pf-danger-ink: #ffffff;
+  --pf-border-color: #18130f;
+  --pf-border-width: 3px;
+  --pf-border-style: solid;
+  --pf-radius: 0.875rem;
+  --pf-shadow: 4px 4px 0px #18130f;
+  --pf-shadow-hover: 6px 6px 0px #18130f;
+  --pf-card-tilt: 0deg;
+  --pf-font-display:
+    "Trebuchet MS", "Arial Black", var(--font-geist-sans), system-ui, sans-serif;
+}
+
+[data-stage-theme="neon"] {
+  --pf-canvas: #0c0a14;
+  --pf-surface: #161224;
+  --pf-surface-raised: #211b36;
+  --pf-ink: #f5f3ff;
+  --pf-muted: #b8b0d4;
+  --pf-accent: #22d3ee;
+  --pf-accent-ink: #09070f;
+  --pf-accent-2: #f472b6;
+  --pf-accent-2-ink: #09070f;
+  --pf-gold: #fbbf24;
+  --pf-gold-ink: #09070f;
+  --pf-success: #4ade80;
+  --pf-success-ink: #09070f;
+  --pf-warning: #fb923c;
+  --pf-warning-ink: #09070f;
+  --pf-danger: #fb7185;
+  --pf-danger-ink: #09070f;
+  --pf-border-color: #22d3ee;
+  --pf-border-width: 1.5px;
+  --pf-border-style: solid;
+  --pf-radius: 0.75rem;
+  --pf-shadow:
+    0 0 0 1px rgba(34, 211, 238, 0.28), 0 0 18px rgba(34, 211, 238, 0.22),
+    0 0 32px rgba(244, 114, 182, 0.14);
+  --pf-shadow-hover:
+    0 0 0 1px rgba(244, 114, 182, 0.5), 0 0 22px rgba(34, 211, 238, 0.36),
+    0 0 40px rgba(244, 114, 182, 0.26);
+  --pf-card-tilt: 0deg;
+  --pf-font-display:
+    var(--font-geist-mono), "Courier New", ui-monospace, monospace;
+}
+
+[data-stage-theme="paper"] {
+  --pf-canvas: #f7f1e3;
+  --pf-surface: #fffdf7;
+  --pf-surface-raised: #efe5ce;
+  --pf-ink: #231f1a;
+  --pf-muted: #5c5246;
+  --pf-accent: #b83227;
+  --pf-accent-ink: #fffdf7;
+  --pf-accent-2: #1e4e68;
+  --pf-accent-2-ink: #fffdf7;
+  --pf-gold: #e09f24;
+  --pf-gold-ink: #231f1a;
+  --pf-success: #1f6338;
+  --pf-success-ink: #fffdf7;
+  --pf-warning: #9c4215;
+  --pf-warning-ink: #fffdf7;
+  --pf-danger: #9e1c20;
+  --pf-danger-ink: #fffdf7;
+  --pf-border-color: #3a3128;
+  --pf-border-width: 2px;
+  --pf-border-style: dashed;
+  --pf-radius: 0.5rem;
+  --pf-shadow:
+    3px 4px 0px rgba(58, 49, 40, 0.22), 0 1px 2px rgba(58, 49, 40, 0.14);
+  --pf-shadow-hover:
+    5px 6px 0px rgba(58, 49, 40, 0.3), 0 2px 4px rgba(58, 49, 40, 0.16);
+  --pf-card-tilt: -0.8deg;
+  --pf-font-display: "Georgia", "Times New Roman", serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-stage-theme] {
+    --pf-card-tilt: 0deg;
+  }
+}
