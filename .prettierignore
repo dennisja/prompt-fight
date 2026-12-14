@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+.next/
+out/
+dist/
+build/
+next-env.d.ts
+
+# Coverage
+coverage/
+
+# Misc
+.DS_Store
+*.log
+*.tsbuildinfo
+
+# Lock files
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+skills-lock.json
+
+# Agent skills & local plans
+.agents/
+.claude/
+._plans/
+
+# Environment
+.env
+.env*.local
+
+# Git
+.git/
+
+# IDE
+.vscode/
+.idea/
