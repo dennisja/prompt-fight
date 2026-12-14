@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "src/app/**/{page,layout,not-found,error,global-error,loading,template,default,route}.{ts,tsx}"
+  ],
+  "project": ["src/**/*.{ts,tsx}", "*.{ts,tsx,mjs,js}"],
+  "ignore": [
+    "coverage/**",
+    "node_modules/**",
+    ".next/**",
+    "**/__tests__/**",
+    "**/*.test.{ts,tsx}"
+  ]
+}

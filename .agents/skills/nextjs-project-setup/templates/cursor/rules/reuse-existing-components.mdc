@@ -1,0 +1,55 @@
+---
+description: Enforce reuse of existing UI components instead of raw HTML elements in JSX
+globs: **/*.tsx
+alwaysApply: false
+---
+
+# Reuse Existing Components Over Raw HTML Elements
+
+**MANDATORY**: Before writing ANY raw HTML element in JSX, check whether
+the project already has a reusable component that wraps it.
+
+## Step 1 — Check the atomic component table
+
+These components replace common raw HTML elements. Always use them instead
+of their raw equivalents. Add a row whenever a new shared primitive is built.
+
+| Instead of raw… | Use | Import from | Key props |
+| --------------- | --- | ----------- | --------- |
+
+Typical rows once they exist: `<button>` → `Button`, `<h1>`–`<h6>` → `Title`,
+badge `<span>` → `Badge`, card `<div>` → `Card`, native `title` attribute →
+`Tooltip`, breadcrumb `<nav>` → `Breadcrumb`.
+
+## Step 2 — Scan for domain components
+
+The table covers atomic primitives. For anything else, **always search
+`src/components/` before creating a new component**:
+
+```
+ls src/components/        # top-level shared components
+ls src/components/*/      # grouped component folders
+```
+
+If a component already handles your use case, use it. If it's close but
+missing a prop, **extend it** rather than creating a duplicate.
+
+## Rules
+
+1. If a wrapper exists in the table, use it — pass extra styling via `className`.
+2. If a wrapper lacks a needed feature, **extend the wrapper** rather than bypassing it.
+3. Only use a raw element when no wrapper exists and creating one is not justified.
+
+## Example
+
+```tsx
+// BAD — raw <button> when Button component exists
+<button onClick={onClick} className="rounded-lg bg-primary-600 text-white ...">
+  Click me
+</button>
+
+// GOOD — Button handles focus ring, hover and disabled states
+<Button variant="primary" onClick={onClick}>
+  Click me
+</Button>
+```

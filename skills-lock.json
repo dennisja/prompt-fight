@@ -1,0 +1,50 @@
+{
+  "skills": {
+    "branch-commit-pr": {
+      "computedHash": "87e7cc4d4dbf08c9df687036f22bb35e30f387371844811d63a53fd547b465ab",
+      "source": "../agent-skills",
+      "sourceType": "local"
+    },
+    "code-comments": {
+      "computedHash": "58b58f67d817db1b67a4f88a1d2afbe31b6ecb1749d3e63afcf6ca587e3ba2db",
+      "source": "../agent-skills",
+      "sourceType": "local"
+    },
+    "nextjs-project-setup": {
+      "computedHash": "011dcabbd9b6005902421cc8b25d5999b5f4135dc92aa24c6e6a288c280e2530",
+      "source": "../agent-skills",
+      "sourceType": "local"
+    },
+    "plan-driver": {
+      "computedHash": "279728fef650d555e656760f68bf399a5d416b42e0d7e227206509db359ac502",
+      "source": "../agent-skills",
+      "sourceType": "local"
+    },
+    "plan-journal": {
+      "computedHash": "4d81472483ec5e1b354371cc8ffb456955a17632b6d06c6eb96d5704ff2e179e",
+      "source": "../agent-skills",
+      "sourceType": "local"
+    },
+    "plan-ticketize": {
+      "computedHash": "94d242b9e91244381f65fb6bcc75d4013eaca2d30585aa8bf70882545d99c328",
+      "source": "../agent-skills",
+      "sourceType": "local"
+    },
+    "pr-review-etiquette": {
+      "computedHash": "9616bbbd550294c3ff5151d12bd6ccb534984ba8579980cc349081d878c90e33",
+      "source": "../agent-skills",
+      "sourceType": "local"
+    },
+    "ticket-implementer": {
+      "computedHash": "78c470427817d954ed1ef5e554add83b6e7b57a88c2b810eb7d709f1eeccde5e",
+      "source": "../agent-skills",
+      "sourceType": "local"
+    },
+    "ticket-reviewer": {
+      "computedHash": "6acba2ecabded7e6b31482de951a872ecca2b62931f7c9d4cb559f341d12eaaf",
+      "source": "../agent-skills",
+      "sourceType": "local"
+    }
+  },
+  "version": 2
+}
