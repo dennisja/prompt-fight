@@ -16,11 +16,17 @@ of their raw equivalents. Add a row whenever a new shared primitive is built in 
 
 | Instead of raw… | Use | Import from | Key props |
 | --------------- | --- | ----------- | --------- |
+| `<button>` | `Button` | `@/ui` | `variant`, `size`, `iconOnly`, `isLoading` |
+| Card `<div>` / `<section>` | `Card` | `@/ui` | `as`, `variant`, `padding`, `isTilted`, `isInteractive` |
+| Status / pill `<span>` | `Badge` | `@/ui` | `variant`, `size`, `icon` |
+| `<input>` | `Input` | `@/ui` | `label`, `helperText`, `errorMessage`, `maxWords`, `counterText` |
+| `<textarea>` | `Textarea` | `@/ui` | `label`, `helperText`, `errorMessage`, `maxWords`, `counterText` |
+| Filter / reaction toggle `<button>` | `PillTag` | `@/ui` | `isSelected`, `onSelectedChange`, `size`, `icon` |
+| Native `title` attribute | `Tooltip` | `@/ui` | `content`, `side`, `isDisabled` |
+| Modal `<dialog>` / overlay | `Dialog` | `@/ui` | `isOpen`, `onClose`, `title`, `description`, `footer`, `size` |
+| Tab switcher / `role="tablist"` | `Tabs` | `@/ui` | `items`, `value`, `defaultValue`, `onValueChange`, `isFullWidth` |
 
-Planned `/ui` primitives & stage components: `<button>` → `Button`, card `<div>` → `Card`,
-badge `<span>` → `Badge`, `<input>` → `Input`, `<textarea>` → `Textarea`,
-filter/reaction chip → `PillTag`, native `title` attribute → `Tooltip`,
-modal `<dialog>` → `Dialog`, tab bar → `Tabs`, plus theatrical components in `src/ui/stage/`.
+Upcoming theatrical components in `src/ui/stage/` (`StageFrame`, `StageThemePicker`, `ContestantSlot`, `SpeechBubble`, `ScorePaddle`, `ReactionStamp`) also export through `@/ui`.
 
 ## Step 2 — Scan `src/ui/` and `src/features/`
 
