@@ -1,0 +1,6 @@
+---
+description: Points agents to the main AGENTS.md coding standards at the repo root
+alwaysApply: true
+---
+
+Refer to AGENTS.md at the root of the repo when contributing code

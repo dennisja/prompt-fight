@@ -1,0 +1,74 @@
+import { z } from "zod";
+
+const OptionalNonEmptyStringSchema = z
+  .string()
+  .optional()
+  .transform((value) => {
+    const trimmed = value?.trim();
+    return trimmed && trimmed.length > 0 ? trimmed : undefined;
+  });
+
+// Parse string env flags explicitly because Boolean("false") evaluates to true.
+const BooleanFlagSchema = z
+  .string()
+  .optional()
+  .transform((value, ctx) => {
+    const normalized = value?.trim().toLowerCase();
+    if (!normalized || normalized === "false" || normalized === "0") {
+      return false;
+    }
+    if (normalized === "true" || normalized === "1") {
+      return true;
+    }
+    ctx.addIssue({
+      code: "custom",
+      message: 'Expected a boolean flag ("true", "false", "1", or "0")',
+    });
+    return z.NEVER;
+  });
+
+const AppUrlSchema = z
+  .string()
+  .optional()
+  .transform((value) => {
+    const trimmed = value?.trim();
+    return trimmed && trimmed.length > 0 ? trimmed : "http://localhost:3000";
+  })
+  .pipe(z.url("NEXT_PUBLIC_APP_URL must be a valid URL"));
+
+const OptionalUrlSchema = OptionalNonEmptyStringSchema.pipe(
+  z.url("Must be a valid URL").optional()
+);
+
+const EnvSchema = z.object({
+  NODE_ENV: z
+    .enum(["development", "test", "production"])
+    .default("development"),
+  NEXT_PUBLIC_APP_URL: AppUrlSchema,
+  AI_MOCK_MODE: BooleanFlagSchema,
+  DATABASE_URL: OptionalNonEmptyStringSchema,
+  BETTER_AUTH_SECRET: OptionalNonEmptyStringSchema,
+  BETTER_AUTH_URL: OptionalUrlSchema,
+  OPENROUTER_API_KEY: OptionalNonEmptyStringSchema,
+  STRIPE_SECRET_KEY: OptionalNonEmptyStringSchema,
+  STRIPE_WEBHOOK_SECRET: OptionalNonEmptyStringSchema,
+  NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: OptionalNonEmptyStringSchema,
+});
+
+type AppEnv = z.infer<typeof EnvSchema>;
+
+/**
+ * Validates runtime environment variables with safe defaults for local builds and tests.
+ */
+export function getEnv(rawEnv: NodeJS.ProcessEnv = process.env): AppEnv {
+  const parsed = EnvSchema.safeParse(rawEnv);
+
+  if (!parsed.success) {
+    const formattedIssues = parsed.error.issues
+      .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+      .join("; ");
+    throw new Error(`Invalid environment configuration: ${formattedIssues}`);
+  }
+
+  return parsed.data;
+}

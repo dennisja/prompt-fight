@@ -1,0 +1,57 @@
+---
+description: Enforce reuse of existing /ui design system components instead of raw HTML elements in JSX
+globs: **/*.tsx
+alwaysApply: false
+---
+
+# Reuse Existing `/ui` Design System Components Over Raw HTML Elements
+
+**MANDATORY**: Before writing ANY raw HTML element in JSX, check whether
+PromptFight already has a reusable primitive or stage component in `src/ui/` (`@/ui`).
+
+## Step 1 — Check the atomic component table
+
+These components replace common raw HTML elements. Always use them instead
+of their raw equivalents. Add a row whenever a new shared primitive is built in `src/ui/`.
+
+| Instead of raw… | Use | Import from | Key props |
+| --------------- | --- | ----------- | --------- |
+
+Planned `/ui` primitives & stage components: `<button>` → `Button`, card `<div>` → `Card`,
+badge `<span>` → `Badge`, `<input>` → `Input`, `<textarea>` → `Textarea`,
+filter/reaction chip → `PillTag`, native `title` attribute → `Tooltip`,
+modal `<dialog>` → `Dialog`, tab bar → `Tabs`, plus theatrical components in `src/ui/stage/`.
+
+## Step 2 — Scan `src/ui/` and `src/features/`
+
+The table covers atomic primitives. For anything else, **always search
+`src/ui/` and `src/features/` before creating a new component**:
+
+```
+ls src/ui/primitives/     # general-purpose accessible UI building blocks
+ls src/ui/stage/          # theatrical game-show components & mascot SVGs
+ls src/features/*/        # feature-specific compositions
+```
+
+If a component already handles your use case, use it. If it's close but
+missing a prop, **extend it** rather than creating a duplicate.
+
+## Rules
+
+1. If a wrapper exists in `src/ui/`, use it — pass extra styling via `className`.
+2. If a wrapper lacks a needed feature, **extend the wrapper** rather than bypassing it.
+3. Only use a raw element when no wrapper exists and creating one is not justified.
+
+## Example
+
+```tsx
+// BAD — raw <button> when Button primitive exists in @/ui
+<button onClick={onClick} className="rounded-lg px-3 py-2 ...">
+  Click me
+</button>
+
+// GOOD — Button handles focus ring, theme tokens, hover and disabled states
+<Button variant="primary" onClick={onClick}>
+  Click me
+</Button>
+```
