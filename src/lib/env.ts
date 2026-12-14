@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+const DEFAULT_DATABASE_URL =
+  "postgresql://postgres:postgres@localhost:5432/prompt_fight?schema=public";
+
 const OptionalNonEmptyStringSchema = z
   .string()
   .optional()
@@ -36,6 +39,26 @@ const AppUrlSchema = z
   })
   .pipe(z.url("NEXT_PUBLIC_APP_URL must be a valid URL"));
 
+const DatabaseUrlSchema = z
+  .string()
+  .optional()
+  .transform((value) => {
+    const trimmed = value?.trim();
+    return trimmed && trimmed.length > 0 ? trimmed : DEFAULT_DATABASE_URL;
+  })
+  .pipe(
+    z
+      .url("DATABASE_URL must be a valid PostgreSQL URL")
+      .refine(
+        (value) =>
+          value.startsWith("postgresql://") || value.startsWith("postgres://"),
+        {
+          message:
+            "DATABASE_URL must use the postgresql:// or postgres:// protocol",
+        }
+      )
+  );
+
 const OptionalUrlSchema = OptionalNonEmptyStringSchema.pipe(
   z.url("Must be a valid URL").optional()
 );
@@ -46,7 +69,7 @@ const EnvSchema = z.object({
     .default("development"),
   NEXT_PUBLIC_APP_URL: AppUrlSchema,
   AI_MOCK_MODE: BooleanFlagSchema,
-  DATABASE_URL: OptionalNonEmptyStringSchema,
+  DATABASE_URL: DatabaseUrlSchema,
   BETTER_AUTH_SECRET: OptionalNonEmptyStringSchema,
   BETTER_AUTH_URL: OptionalUrlSchema,
   OPENROUTER_API_KEY: OptionalNonEmptyStringSchema,

@@ -1,0 +1,210 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                     String              @id @default(cuid())
+  name                   String
+  email                  String              @unique
+  emailVerified          Boolean             @default(false)
+  image                  String?
+  creditBalance          Int                 @default(0)
+  mode2JudgedRoundsCount Int                 @default(0)
+  createdAt              DateTime            @default(now())
+  updatedAt              DateTime            @updatedAt
+  sessions               Session[]
+  accounts               Account[]
+  creditLedgerEntries    CreditLedgerEntry[]
+  createdMatches         Match[]
+  humanJudgments         HumanJudgment[]
+  judgeOverrules         JudgeOverrule[]
+  modelGuesses           ModelGuess[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String    @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime? @default(now())
+  updatedAt  DateTime? @updatedAt
+
+  @@index([identifier])
+}
+
+model CreditLedgerEntry {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  delta          Int
+  balanceAfter   Int
+  reason         String
+  referenceId    String?
+  idempotencyKey String   @unique
+  createdAt      DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model ProcessedWebhookEvent {
+  id              String   @id @default(cuid())
+  provider        String
+  externalEventId String   @unique
+  processedAt     DateTime @default(now())
+}
+
+model Match {
+  id                 String            @id @default(cuid())
+  shareSlug          String            @unique
+  creatorId          String
+  creator            User              @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  mode               String
+  arenaId            String
+  formatId           String
+  stageTheme         String
+  judgePersonaId     String
+  judgeProvider      String
+  judgeModelId       String?
+  topic              String
+  status             String            @default("in_progress")
+  totalRounds        Int               @default(3)
+  winnerContestantId String?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  contestants        MatchContestant[]
+  rounds             MatchRound[]
+  modelGuesses       ModelGuess[]
+
+  @@index([creatorId, createdAt])
+}
+
+model MatchContestant {
+  id          String          @id @default(cuid())
+  matchId     String
+  match       Match           @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  slotIndex   Int
+  mascotId    String
+  displayName String
+  provider    String
+  modelId     String
+  totalScore  Float           @default(0)
+  responses   RoundResponse[]
+
+  @@unique([matchId, slotIndex])
+}
+
+model MatchRound {
+  id                   String          @id @default(cuid())
+  matchId              String
+  match                Match           @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  roundNumber          Int
+  prompt               String
+  status               String          @default("pending")
+  judgeDecision        String?
+  judgeSummary         String?
+  nextPromptSuggestion String?
+  createdAt            DateTime        @default(now())
+  responses            RoundResponse[]
+  humanJudgments       HumanJudgment[]
+  judgeOverrules       JudgeOverrule[]
+
+  @@unique([matchId, roundNumber])
+}
+
+model RoundResponse {
+  id                String          @id @default(cuid())
+  roundId           String
+  round             MatchRound      @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  contestantId      String
+  contestant        MatchContestant @relation(fields: [contestantId], references: [id], onDelete: Cascade)
+  content           String
+  wordCount         Int
+  isRefusalFallback Boolean         @default(false)
+  aiScore           Float?
+  aiNotes           String?
+  isRoundWinner     Boolean         @default(false)
+  createdAt         DateTime        @default(now())
+
+  @@unique([roundId, contestantId])
+}
+
+model HumanJudgment {
+  id                 String     @id @default(cuid())
+  roundId            String
+  round              MatchRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  judgeUserId        String
+  judgeUser          User       @relation(fields: [judgeUserId], references: [id], onDelete: Cascade)
+  winnerContestantId String
+  whyTags            String[]
+  comment            String?
+  createdAt          DateTime   @default(now())
+
+  @@unique([roundId, judgeUserId])
+}
+
+model JudgeOverrule {
+  id                 String     @id @default(cuid())
+  roundId            String
+  round              MatchRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  voterKey           String
+  userId             String?
+  user               User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  pickedContestantId String
+  agreedWithJudge    Boolean
+  createdAt          DateTime   @default(now())
+
+  @@unique([roundId, voterKey])
+}
+
+model ModelGuess {
+  id           String   @id @default(cuid())
+  matchId      String
+  match        Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  guesserKey   String
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  guessesJson  Json
+  correctCount Int
+  totalCount   Int
+  createdAt    DateTime @default(now())
+
+  @@unique([matchId, guesserKey])
+}
