@@ -18,9 +18,15 @@
     "test:coverage": "vitest --coverage",
     "knip": "knip",
     "knip:fix": "knip --fix",
+    "db:generate": "prisma generate",
+    "db:validate": "prisma validate",
+    "db:migrate": "prisma migrate dev",
+    "db:push": "prisma db push",
+    "postinstall": "prisma generate",
     "prepare": "husky"
   },
   "dependencies": {
+    "@prisma/client": "^6.19.3",
     "lucide-react": "^1.91.0",
     "next": "16.5.1",
     "react": "19.3.1",
@@ -50,6 +56,7 @@
     "knip": "^6.56.0",
     "lint-staged": "^17.7.0",
     "prettier": "^3.10.3",
+    "prisma": "^6.19.3",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "typescript-eslint": "^8.75.0",
