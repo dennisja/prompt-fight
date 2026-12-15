@@ -42,6 +42,7 @@ export type MatchStageAction =
     }
   | { type: "SUBMIT_JUDGMENT_ERROR"; message: string }
   | { type: "SELECT_ROUND"; index: number }
+  | { type: "REVEAL_UNMASKED_MATCH"; match: SerializedMatch }
   | { type: "CLEAR_ERROR" };
 
 export function deriveMatchStagePhase(match: SerializedMatch): MatchStagePhase {
@@ -144,6 +145,11 @@ export function matchStageReducer(
         animatedRoundId: null,
       };
     }
+    case "REVEAL_UNMASKED_MATCH":
+      return {
+        ...state,
+        match: action.match,
+      };
     case "CLEAR_ERROR":
       return {
         ...state,

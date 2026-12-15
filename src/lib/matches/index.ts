@@ -4,6 +4,17 @@ export {
   MatchValidationError,
 } from "./errors";
 export {
+  SubmitModelGuessSchema,
+  submitModelGuesses,
+  type ContestantUnmaskBreakdown,
+  type DetectiveBonusResult,
+  type ModelGuessDbClient,
+  type RevealedJudgeIdentity,
+  type SubmitModelGuessInput,
+  type SubmitModelGuessesParams,
+  type SubmitModelGuessesResult,
+} from "./guesses";
+export {
   assertSameOrigin,
   mapMatchErrorToResponse,
   parseJsonBody,
