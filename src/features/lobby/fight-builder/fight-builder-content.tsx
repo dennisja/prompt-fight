@@ -1,10 +1,14 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
 import OutOfCreditsDialog from "@/features/credits/out-of-credits-dialog";
 import ArenaFormatSteps from "@/features/lobby/fight-builder/arena-format-steps";
+import {
+  clearFightBuilderDraft,
+  saveFightBuilderDraft,
+} from "@/features/lobby/fight-builder/draft-storage";
 import ModeTopicSteps from "@/features/lobby/fight-builder/mode-topic-steps";
 import StagePreview from "@/features/lobby/fight-builder/stage-preview";
 import SubmitActions from "@/features/lobby/fight-builder/submit-actions";
@@ -43,6 +47,8 @@ export type FightBuilderContentProps = {
   onArenaChange: (nextArenaId: ArenaId) => void;
   initialFormatId: FormatId;
   initialMode: MatchMode;
+  initialJudgePersonaId?: JudgePersonaId;
+  initialTopic?: string;
 };
 
 export default function FightBuilderContent({
@@ -50,6 +56,8 @@ export default function FightBuilderContent({
   onArenaChange,
   initialFormatId,
   initialMode,
+  initialJudgePersonaId,
+  initialTopic = "",
 }: FightBuilderContentProps) {
   const router = useRouter();
   const { theme } = useStageTheme();
@@ -59,16 +67,33 @@ export default function FightBuilderContent({
   const [formatId, setFormatId] = useState<FormatId>(initialFormatId);
   const [mode, setMode] = useState<MatchMode>(initialMode);
   const [judgePersonaId, setJudgePersonaId] = useState<JudgePersonaId>(
-    arena.defaultJudgePersonaId
+    initialJudgePersonaId ?? arena.defaultJudgePersonaId
   );
-  const [topic, setTopic] = useState("");
+  const [topic, setTopic] = useState(initialTopic);
   const [topicError, setTopicError] = useState<string | undefined>();
   const [feedback, setFeedback] = useState<SubmitFeedback>(null);
   const [isOutOfCreditsOpen, setIsOutOfCreditsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const hasMountedRef = useRef(false);
 
   const selectedFormat = getArenaFormat(formatId);
   const selectedJudge = getJudgePersona(judgePersonaId);
+
+  // Persist user edits so navigating to Sign In (via header or 401) keeps their setup.
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+    saveFightBuilderDraft({
+      arenaId,
+      formatId,
+      mode,
+      judgePersonaId,
+      stageTheme: theme,
+      topic,
+    });
+  }, [arenaId, formatId, mode, judgePersonaId, theme, topic]);
 
   function validateTopicFor(nextFormatId: FormatId, nextTopic: string): void {
     const check = validateMatchTopic({
@@ -127,7 +152,15 @@ export default function FightBuilderContent({
     setIsSubmitting(false);
 
     if (outcome.kind === "unauthorized") {
-      router.push("/sign-in?next=/play/new");
+      saveFightBuilderDraft({
+        arenaId,
+        formatId,
+        mode,
+        judgePersonaId,
+        stageTheme: theme,
+        topic: validation.sanitizedTopic,
+      });
+      router.push(`/sign-in?next=${encodeURIComponent("/play/new?resume=1")}`);
       return;
     }
     if (outcome.kind === "out_of_credits") {
@@ -145,6 +178,7 @@ export default function FightBuilderContent({
       });
       return;
     }
+    clearFightBuilderDraft();
     router.push(`/matches/${outcome.matchId}`);
   }
 

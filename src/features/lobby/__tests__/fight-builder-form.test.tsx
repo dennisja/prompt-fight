@@ -3,6 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import FightBuilderForm from "@/features/lobby/fight-builder-form";
+import {
+  clearFightBuilderDraft,
+  loadFightBuilderDraft,
+} from "@/features/lobby/fight-builder/draft-storage";
 import { listFormatsForArena } from "@/lib/arenas";
 
 const mockPush = vi.fn();
@@ -16,6 +20,7 @@ vi.mock("next/navigation", () => ({
 describe("FightBuilderForm", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    clearFightBuilderDraft();
   });
 
   afterEach(() => {
@@ -112,29 +117,83 @@ describe("FightBuilderForm", () => {
     });
   });
 
-  it("should redirect to sign-in on 401 response", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValueOnce(
+  it("should save the draft on 401, redirect to sign-in with resume=1, restore all fields on return, and clear on 201", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
         new Response(JSON.stringify({ error: "Authentication required." }), {
           status: 401,
         })
       )
-    );
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ match: { id: "match_resumed" } }), {
+          status: 201,
+          headers: { "Content-Type": "application/json" },
+        })
+      );
+    vi.stubGlobal("fetch", fetchMock);
 
     const user = userEvent.setup();
-    render(<FightBuilderForm initialArenaId="academia" />);
+    const { unmount } = render(<FightBuilderForm initialArenaId="comedy" />);
+
+    await user.click(screen.getByRole("button", { name: "Academia" }));
+    await user.click(screen.getByRole("radio", { name: /Neon Club/i }));
+    await user.click(
+      screen.getByRole("tab", { name: /Mode 2 — You Are The Judge/i })
+    );
+    await user.click(screen.getByRole("button", { name: "Vex the Heckler" }));
 
     const firstSample =
       listFormatsForArena("academia")[0]?.sampleTopics[0] ?? "";
     await user.click(screen.getByRole("button", { name: firstSample }));
     await user.click(
-      screen.getByRole("button", { name: /Start AI Show \(1 Credit\)/i })
+      screen.getByRole("button", {
+        name: /Start & Take the Judge's Chair \(Free\)/i,
+      })
     );
 
     await waitFor(() => {
-      expect(mockPush).toHaveBeenCalledWith("/sign-in?next=/play/new");
+      expect(mockPush).toHaveBeenCalledWith(
+        "/sign-in?next=%2Fplay%2Fnew%3Fresume%3D1"
+      );
     });
+
+    expect(loadFightBuilderDraft()).toEqual({
+      arenaId: "academia",
+      formatId: "reviewer-two-roast",
+      mode: "human_judge",
+      judgePersonaId: "ruthless-heckler",
+      stageTheme: "neon",
+      topic: firstSample,
+    });
+
+    // Simulate returning from /sign-in to /play/new?resume=1.
+    unmount();
+    const { container } = render(
+      <FightBuilderForm initialArenaId="comedy" allowDraftRestore />
+    );
+
+    expect(container.querySelector("[data-stage-theme]")).toHaveAttribute(
+      "data-stage-theme",
+      "neon"
+    );
+    expect(screen.getByLabelText(/Stage Prompt/i)).toHaveValue(firstSample);
+    expect(
+      screen.getByRole("button", {
+        name: /Start & Take the Judge's Chair \(Free\)/i,
+      })
+    ).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", {
+        name: /Start & Take the Judge's Chair \(Free\)/i,
+      })
+    );
+
+    await waitFor(() => {
+      expect(mockPush).toHaveBeenCalledWith("/matches/match_resumed");
+    });
+    expect(loadFightBuilderDraft()).toBeNull();
   });
 
   it("should open OutOfCreditsDialog on 402 with both CTAs and switch to Mode 2", async () => {
