@@ -178,6 +178,7 @@ export function createOpenRouterModel(
 }
 
 export type TextGeneratorInput = {
+  provider?: AiProviderId;
   modelId: string;
   system: string;
   prompt: string;

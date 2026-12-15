@@ -17,6 +17,11 @@ describe("getEnv", () => {
       "postgresql://postgres:postgres@localhost:5432/prompt_fight?schema=public"
     );
     expect(env.OPENROUTER_API_KEY).toBeUndefined();
+    expect(env.OPENAI_API_KEY).toBeUndefined();
+    expect(env.GEMINI_API_KEY).toBeUndefined();
+    expect(env.GOOGLE_GENERATIVE_AI_API_KEY).toBeUndefined();
+    expect(env.XAI_API_KEY).toBeUndefined();
+    expect(env.ANTHROPIC_API_KEY).toBeUndefined();
     expect(env.GOOGLE_CLIENT_ID).toBeUndefined();
     expect(env.GOOGLE_CLIENT_SECRET).toBeUndefined();
     expect(env.GITHUB_CLIENT_ID).toBeUndefined();

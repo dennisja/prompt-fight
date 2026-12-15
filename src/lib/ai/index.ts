@@ -32,6 +32,13 @@ export {
   type MockJudgeVerdict,
 } from "./mock-provider";
 export {
+  generateProviderText,
+  inferProviderFromModelId,
+  resolveProviderModel,
+  toDirectModelId,
+  type ResolveProviderModelInput,
+} from "./model-resolver";
+export {
   AI_PROVIDER_IDS,
   AI_PROVIDER_LIST,
   AI_PROVIDERS,

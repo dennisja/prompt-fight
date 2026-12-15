@@ -2,8 +2,8 @@ import type { ArenaFormatConfig, MascotId } from "@/lib/arenas";
 import { getEnv } from "@/lib/env";
 
 import { generateMockContestantResponse } from "./mock-provider";
+import { generateProviderText } from "./model-resolver";
 import {
-  generateOpenRouterText,
   type AiProviderId,
   type ContestantSlotIndex,
   type TextGeneratorFn,
@@ -167,6 +167,7 @@ async function runSingleContestant(
   const { system, prompt } = buildContestantPromptPair(input, contestant);
   try {
     const rawText = await generateTextFn({
+      provider: contestant.provider,
       modelId: contestant.modelId,
       system,
       prompt,
@@ -198,7 +199,7 @@ export async function runContestantsForRound(
 ): Promise<ContestantRoundOutput[]> {
   const useMock = input.isMockMode ?? getEnv().AI_MOCK_MODE;
   const timeoutMs = input.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-  const generateTextFn = input.generateTextFn ?? generateOpenRouterText;
+  const generateTextFn = input.generateTextFn ?? generateProviderText;
 
   return Promise.all(
     input.contestants.map((contestant) =>

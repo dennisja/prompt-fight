@@ -4,8 +4,8 @@ import type { ArenaFormatConfig, JudgePersonaConfig } from "@/lib/arenas";
 import { getEnv } from "@/lib/env";
 
 import { generateMockJudgeVerdict } from "./mock-provider";
+import { generateProviderText } from "./model-resolver";
 import {
-  generateOpenRouterText,
   shuffleArray,
   type AiProviderId,
   type TextGeneratorFn,
@@ -199,7 +199,8 @@ export async function runAiJudgeForRound(
         })
       )
     : parseJudgeJson(
-        await (input.generateTextFn ?? generateOpenRouterText)({
+        await (input.generateTextFn ?? generateProviderText)({
+          provider: input.judgeProvider,
           modelId: input.judgeModelId,
           ...buildJudgePromptPair(input, labeledCandidates),
           maxOutputTokens: JUDGE_MAX_OUTPUT_TOKENS,

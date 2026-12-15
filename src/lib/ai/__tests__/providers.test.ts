@@ -6,7 +6,10 @@ import {
   assignMatchLineup,
   createOpenRouterModel,
   getAiProvider,
+  inferProviderFromModelId,
   isAiProviderId,
+  resolveProviderModel,
+  toDirectModelId,
   type AiProviderId,
 } from "@/lib/ai";
 
@@ -75,5 +78,63 @@ describe("AI providers and cross-judge lineup", () => {
     });
 
     expect(model).toBeDefined();
+  });
+
+  it("should resolve direct provider models when native API keys are set and fall back to OpenRouter otherwise", () => {
+    expect(inferProviderFromModelId("openai/gpt-4o-mini")).toBe("openai");
+    expect(inferProviderFromModelId("gemini-2.5-flash")).toBe("gemini");
+    expect(inferProviderFromModelId("x-ai/grok-3-mini")).toBe("grok");
+    expect(inferProviderFromModelId("anthropic/claude-3.5-haiku")).toBe(
+      "claude"
+    );
+    expect(inferProviderFromModelId("custom/unknown")).toBeNull();
+
+    expect(toDirectModelId("openai", "openai/gpt-4o-mini")).toBe("gpt-4o-mini");
+    expect(toDirectModelId("gemini", "google/gemini-2.5-flash")).toBe(
+      "gemini-2.5-flash"
+    );
+    expect(toDirectModelId("grok", "x-ai/grok-3-mini")).toBe("grok-3-mini");
+    expect(toDirectModelId("claude", "anthropic/claude-3.5-haiku")).toBe(
+      "claude-3-5-haiku-latest"
+    );
+
+    const openaiModel = resolveProviderModel(
+      { provider: "openai", modelId: "openai/gpt-4o-mini" },
+      { NODE_ENV: "test", OPENAI_API_KEY: "sk-openai-test" }
+    );
+    const geminiModel = resolveProviderModel(
+      { provider: "gemini", modelId: "google/gemini-2.5-flash" },
+      { NODE_ENV: "test", GEMINI_API_KEY: "gemini-test" }
+    );
+    const geminiAliasModel = resolveProviderModel(
+      { provider: "gemini", modelId: "google/gemini-2.5-flash" },
+      { NODE_ENV: "test", GOOGLE_GENERATIVE_AI_API_KEY: "google-test" }
+    );
+    const grokModel = resolveProviderModel(
+      { provider: "grok", modelId: "x-ai/grok-3-mini" },
+      { NODE_ENV: "test", XAI_API_KEY: "xai-test" }
+    );
+    const claudeModel = resolveProviderModel(
+      { provider: "claude", modelId: "anthropic/claude-3.5-haiku" },
+      { NODE_ENV: "test", ANTHROPIC_API_KEY: "sk-ant-test" }
+    );
+    const openrouterFallback = resolveProviderModel(
+      { provider: "claude", modelId: "anthropic/claude-3.5-haiku" },
+      { NODE_ENV: "test", OPENROUTER_API_KEY: "sk-or-fallback" }
+    );
+
+    expect(openaiModel).toBeDefined();
+    expect(geminiModel).toBeDefined();
+    expect(geminiAliasModel).toBeDefined();
+    expect(grokModel).toBeDefined();
+    expect(claudeModel).toBeDefined();
+    expect(openrouterFallback).toBeDefined();
+
+    expect(() =>
+      resolveProviderModel(
+        { provider: "claude", modelId: "anthropic/claude-3.5-haiku" },
+        { NODE_ENV: "test", AI_MOCK_MODE: "false" }
+      )
+    ).toThrow(/ANTHROPIC_API_KEY/);
   });
 });
