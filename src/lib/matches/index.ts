@@ -27,6 +27,23 @@ export {
   type SubmitHumanJudgmentResult,
 } from "./judge-service";
 export {
+  computeRoundOverruleStats,
+  SubmitJudgeOverruleSchema,
+  submitJudgeOverrule,
+  type OverruleDbClient,
+  type OverruleVoteRecord,
+  type RoundOverruleStats,
+  type SubmitJudgeOverruleInput,
+  type SubmitJudgeOverruleParams,
+  type SubmitJudgeOverruleResult,
+} from "./overrule";
+export {
+  getPublicReplayByShareSlug,
+  PUBLIC_REPLAY_INCLUDE,
+  type PublicReplayDbClient,
+  type PublicReplayMatch,
+} from "./replay";
+export {
   executeNextRound,
   type ExecuteRoundDeps,
   type ExecuteRoundResult,
@@ -72,3 +89,14 @@ export {
   type GetMatchOptions,
   type MatchDbClient,
 } from "./service";
+export {
+  applyVoterCookie,
+  hashAnonymousVoterToken,
+  readCookieValue,
+  resolveRequestVoterIdentity,
+  resolveVoterKeyFromCookieValue,
+  signVoterToken,
+  verifySignedVoterCookie,
+  VOTER_COOKIE_NAME,
+  type RequestVoterIdentity,
+} from "./voter-cookie";
