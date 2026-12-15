@@ -130,6 +130,7 @@ export function resolveProviderModel(
 export async function generateProviderText(
   input: TextGeneratorInput
 ): Promise<string> {
+  const provider = input.provider ?? inferProviderFromModelId(input.modelId);
   const result = await generateText({
     model: resolveProviderModel({
       provider: input.provider,
@@ -139,6 +140,17 @@ export async function generateProviderText(
     prompt: input.prompt,
     maxOutputTokens: input.maxOutputTokens,
     abortSignal: AbortSignal.timeout(input.timeoutMs),
+    ...(provider === "gemini"
+      ? {
+          providerOptions: {
+            google: {
+              thinkingConfig: {
+                thinkingLevel: "low",
+              },
+            },
+          },
+        }
+      : {}),
   });
   return result.text;
 }

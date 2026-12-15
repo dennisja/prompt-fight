@@ -52,7 +52,7 @@ export type ContestantRoundOutput = {
 };
 
 const DEFAULT_TIMEOUT_MS = 25_000;
-const CONTESTANT_MAX_OUTPUT_TOKENS = 400;
+const CONTESTANT_MAX_OUTPUT_TOKENS = 1_024;
 
 const REFUSAL_PATTERNS: readonly RegExp[] = [
   /\bi\s+can(?:not|['’]t)\s+(?:fulfill|comply|assist|help|generate|provide|roast|insult|mock|do\s+that)\b/i,

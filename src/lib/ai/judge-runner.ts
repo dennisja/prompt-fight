@@ -71,7 +71,7 @@ export type AiJudgeRoundResult = {
 };
 
 const DEFAULT_JUDGE_TIMEOUT_MS = 30_000;
-const JUDGE_MAX_OUTPUT_TOKENS = 1_200;
+const JUDGE_MAX_OUTPUT_TOKENS = 2_048;
 
 function buildJudgePromptPair(
   input: RunAiJudgeInput,
