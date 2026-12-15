@@ -40,7 +40,7 @@ export const AI_PROVIDERS: Record<AiProviderId, AiProviderConfig> = {
     id: "claude",
     displayName: "Anthropic Claude",
     shortName: "Claude",
-    defaultModelId: "claude-haiku-5-5",
+    defaultModelId: "claude-sonnet-5-5",
   },
 };
 

@@ -29,7 +29,7 @@ describe("AI providers and cross-judge lineup", () => {
     expect(AI_PROVIDERS.openai.defaultModelId).toBe("gpt-5.4-mini");
     expect(AI_PROVIDERS.gemini.defaultModelId).toBe("gemini-3.8-flash");
     expect(AI_PROVIDERS.grok.defaultModelId).toBe("grok-4.20-non-reasoning");
-    expect(AI_PROVIDERS.claude.defaultModelId).toBe("claude-haiku-5-5");
+    expect(AI_PROVIDERS.claude.defaultModelId).toBe("claude-sonnet-5-5");
 
     expect(
       getProviderModelId("gemini", {
@@ -81,7 +81,7 @@ describe("AI providers and cross-judge lineup", () => {
       })
     ).toThrow("OPENROUTER_API_KEY is required");
 
-    const model = createOpenRouterModel("anthropic/claude-haiku-5-5", {
+    const model = createOpenRouterModel("anthropic/claude-sonnet-5-5", {
       NODE_ENV: "test",
       OPENROUTER_API_KEY: "sk-or-test-key",
       NEXT_PUBLIC_APP_URL: "https://promptfight.example",
@@ -94,7 +94,7 @@ describe("AI providers and cross-judge lineup", () => {
     expect(inferProviderFromModelId("gpt-5.4-mini")).toBe("openai");
     expect(inferProviderFromModelId("gemini-3.8-flash")).toBe("gemini");
     expect(inferProviderFromModelId("grok-4.20-non-reasoning")).toBe("grok");
-    expect(inferProviderFromModelId("claude-haiku-5-5")).toBe("claude");
+    expect(inferProviderFromModelId("claude-sonnet-5-5")).toBe("claude");
     expect(inferProviderFromModelId("custom/unknown")).toBeNull();
 
     expect(toDirectModelId("openai", "openai/gpt-5.4-mini")).toBe(
@@ -106,8 +106,8 @@ describe("AI providers and cross-judge lineup", () => {
     expect(toDirectModelId("grok", "x-ai/grok-4.20-non-reasoning")).toBe(
       "grok-4.20-non-reasoning"
     );
-    expect(toDirectModelId("claude", "claude-haiku-5-5")).toBe(
-      "claude-haiku-5-5"
+    expect(toDirectModelId("claude", "claude-sonnet-5-5")).toBe(
+      "claude-sonnet-5-5"
     );
 
     expect(toOpenRouterModelId("openai", "gpt-5.4-mini")).toBe(
@@ -119,11 +119,11 @@ describe("AI providers and cross-judge lineup", () => {
     expect(toOpenRouterModelId("grok", "grok-4.20-non-reasoning")).toBe(
       "x-ai/grok-4.20-non-reasoning"
     );
-    expect(toOpenRouterModelId("claude", "claude-haiku-5-5")).toBe(
-      "anthropic/claude-haiku-5-5"
+    expect(toOpenRouterModelId("claude", "claude-sonnet-5-5")).toBe(
+      "anthropic/claude-sonnet-5-5"
     );
-    expect(toOpenRouterModelId("claude", "anthropic/claude-haiku-5-5")).toBe(
-      "anthropic/claude-haiku-5-5"
+    expect(toOpenRouterModelId("claude", "anthropic/claude-sonnet-5-5")).toBe(
+      "anthropic/claude-sonnet-5-5"
     );
 
     const openaiModel = resolveProviderModel(
@@ -143,11 +143,11 @@ describe("AI providers and cross-judge lineup", () => {
       { NODE_ENV: "test", XAI_API_KEY: "xai-test" }
     );
     const claudeModel = resolveProviderModel(
-      { provider: "claude", modelId: "claude-haiku-5-5" },
+      { provider: "claude", modelId: "claude-sonnet-5-5" },
       { NODE_ENV: "test", ANTHROPIC_API_KEY: "sk-ant-test" }
     );
     const openrouterFallback = resolveProviderModel(
-      { provider: "claude", modelId: "claude-haiku-5-5" },
+      { provider: "claude", modelId: "claude-sonnet-5-5" },
       { NODE_ENV: "test", OPENROUTER_API_KEY: "sk-or-fallback" }
     );
 
@@ -160,7 +160,7 @@ describe("AI providers and cross-judge lineup", () => {
 
     expect(() =>
       resolveProviderModel(
-        { provider: "claude", modelId: "claude-haiku-5-5" },
+        { provider: "claude", modelId: "claude-sonnet-5-5" },
         { NODE_ENV: "test", AI_MOCK_MODE: "false" }
       )
     ).toThrow(/ANTHROPIC_API_KEY/);
