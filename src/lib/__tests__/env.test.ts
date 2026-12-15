@@ -21,6 +21,10 @@ describe("getEnv", () => {
     expect(env.GOOGLE_CLIENT_SECRET).toBeUndefined();
     expect(env.GITHUB_CLIENT_ID).toBeUndefined();
     expect(env.GITHUB_CLIENT_SECRET).toBeUndefined();
+    expect(env.STRIPE_SECRET_KEY).toBeUndefined();
+    expect(env.STRIPE_WEBHOOK_SECRET).toBeUndefined();
+    expect(env.STRIPE_PRICE_STARTER_50).toBeUndefined();
+    expect(env.STRIPE_PRICE_MAIN_EVENT_120).toBeUndefined();
   });
 
   it("should trim optional OAuth provider credentials when provided", () => {

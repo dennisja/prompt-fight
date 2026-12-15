@@ -79,6 +79,8 @@ const EnvSchema = z.object({
   OPENROUTER_API_KEY: OptionalNonEmptyStringSchema,
   STRIPE_SECRET_KEY: OptionalNonEmptyStringSchema,
   STRIPE_WEBHOOK_SECRET: OptionalNonEmptyStringSchema,
+  STRIPE_PRICE_STARTER_50: OptionalNonEmptyStringSchema,
+  STRIPE_PRICE_MAIN_EVENT_120: OptionalNonEmptyStringSchema,
   NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: OptionalNonEmptyStringSchema,
 });
 
