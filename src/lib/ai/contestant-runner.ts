@@ -51,8 +51,8 @@ export type ContestantRoundOutput = {
   isRefusalFallback: boolean;
 };
 
-const DEFAULT_TIMEOUT_MS = 20_000;
-const CONTESTANT_MAX_OUTPUT_TOKENS = 140;
+const DEFAULT_TIMEOUT_MS = 25_000;
+const CONTESTANT_MAX_OUTPUT_TOKENS = 400;
 
 const REFUSAL_PATTERNS: readonly RegExp[] = [
   /\bi\s+can(?:not|['’]t)\s+(?:fulfill|comply|assist|help|generate|provide|roast|insult|mock|do\s+that)\b/i,
@@ -185,7 +185,13 @@ async function runSingleContestant(
       wordCount: countWords(cleaned),
       isRefusalFallback: false,
     };
-  } catch {
+  } catch (error) {
+    if (process.env.NODE_ENV !== "test") {
+      console.warn(
+        `[PromptFight] Contestant ${contestant.provider}/${contestant.modelId} failed:`,
+        error instanceof Error ? error.message : String(error)
+      );
+    }
     return buildFallbackOutput(contestant, input.roundNumber);
   }
 }

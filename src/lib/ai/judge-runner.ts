@@ -1,8 +1,15 @@
-import { z } from "zod";
-
 import type { ArenaFormatConfig, JudgePersonaConfig } from "@/lib/arenas";
 import { getEnv } from "@/lib/env";
 
+import {
+  CANDIDATE_LABELS,
+  JudgeDecisionSchema,
+  JudgeVerdictSchema,
+  parseJudgeJson,
+  type CandidateLabel,
+  type JudgeDecision,
+  type JudgeVerdict,
+} from "./judge-verdict";
 import { generateMockJudgeVerdict } from "./mock-provider";
 import { generateProviderText } from "./model-resolver";
 import {
@@ -11,47 +18,14 @@ import {
   type TextGeneratorFn,
 } from "./providers";
 
-export const CANDIDATE_LABELS = [
-  "Candidate A",
-  "Candidate B",
-  "Candidate C",
-] as const;
-
-export type CandidateLabel = (typeof CANDIDATE_LABELS)[number];
-
-export const JudgeDecisionSchema = z.enum(["continue_topic", "new_prompt"]);
-export type JudgeDecision = z.infer<typeof JudgeDecisionSchema>;
-
-const JudgeCandidateEvaluationSchema = z.object({
-  label: z.enum(CANDIDATE_LABELS),
-  score: z
-    .number()
-    .min(0)
-    .max(10)
-    .transform((value) => Math.round(value * 10) / 10),
-  note: z.string().trim().min(1).max(220),
-});
-
-export const JudgeVerdictSchema = z
-  .object({
-    evaluations: z.array(JudgeCandidateEvaluationSchema).length(3),
-    winnerLabel: z.enum(CANDIDATE_LABELS),
-    judgeSummary: z.string().trim().min(1).max(400),
-    decision: JudgeDecisionSchema,
-    nextPromptSuggestion: z.string().trim().min(1).max(240).optional(),
-  })
-  .refine(
-    (verdict) => {
-      const seen = new Set(verdict.evaluations.map((item) => item.label));
-      return CANDIDATE_LABELS.every((label) => seen.has(label));
-    },
-    {
-      message:
-        "Judge verdict must evaluate Candidate A, Candidate B, and Candidate C exactly once.",
-    }
-  );
-
-export type JudgeVerdict = z.infer<typeof JudgeVerdictSchema>;
+export {
+  CANDIDATE_LABELS,
+  JudgeDecisionSchema,
+  JudgeVerdictSchema,
+  type CandidateLabel,
+  type JudgeDecision,
+  type JudgeVerdict,
+};
 
 export type JudgeResponseEntry = {
   contestantId: string;
@@ -96,8 +70,8 @@ export type AiJudgeRoundResult = {
   candidateOrder: readonly CandidateMappingEntry[];
 };
 
-const DEFAULT_JUDGE_TIMEOUT_MS = 25_000;
-const JUDGE_MAX_OUTPUT_TOKENS = 420;
+const DEFAULT_JUDGE_TIMEOUT_MS = 30_000;
+const JUDGE_MAX_OUTPUT_TOKENS = 1_200;
 
 function buildJudgePromptPair(
   input: RunAiJudgeInput,
@@ -134,20 +108,38 @@ function buildJudgePromptPair(
   return { system, prompt };
 }
 
-function parseJudgeJson(raw: string): JudgeVerdict {
-  const trimmed = raw.trim();
-  const fenced = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(trimmed);
-  const jsonText = fenced?.[1] ? fenced[1].trim() : trimmed;
-  let parsed: unknown;
+async function requestLiveJudgeVerdict(
+  input: RunAiJudgeInput,
+  labeledCandidates: ReadonlyArray<{
+    label: CandidateLabel;
+    entry: JudgeResponseEntry;
+  }>
+): Promise<JudgeVerdict> {
+  const generator = input.generateTextFn ?? generateProviderText;
+  const promptPair = buildJudgePromptPair(input, labeledCandidates);
+  const timeoutMs = input.timeoutMs ?? DEFAULT_JUDGE_TIMEOUT_MS;
+
+  const firstRaw = await generator({
+    provider: input.judgeProvider,
+    modelId: input.judgeModelId,
+    ...promptPair,
+    maxOutputTokens: JUDGE_MAX_OUTPUT_TOKENS,
+    timeoutMs,
+  });
+
   try {
-    parsed = JSON.parse(jsonText);
-  } catch (error) {
-    throw new Error(
-      `AI Judge returned invalid JSON: ${error instanceof Error ? error.message : String(error)}`,
-      { cause: error }
-    );
+    return parseJudgeJson(firstRaw);
+  } catch {
+    const retryRaw = await generator({
+      provider: input.judgeProvider,
+      modelId: input.judgeModelId,
+      system: `${promptPair.system} Output a single complete JSON object starting with { and ending with }.`,
+      prompt: promptPair.prompt,
+      maxOutputTokens: JUDGE_MAX_OUTPUT_TOKENS,
+      timeoutMs,
+    });
+    return parseJudgeJson(retryRaw);
   }
-  return JudgeVerdictSchema.parse(parsed);
 }
 
 /**
@@ -198,15 +190,7 @@ export async function runAiJudgeForRound(
           })),
         })
       )
-    : parseJudgeJson(
-        await (input.generateTextFn ?? generateProviderText)({
-          provider: input.judgeProvider,
-          modelId: input.judgeModelId,
-          ...buildJudgePromptPair(input, labeledCandidates),
-          maxOutputTokens: JUDGE_MAX_OUTPUT_TOKENS,
-          timeoutMs: input.timeoutMs ?? DEFAULT_JUDGE_TIMEOUT_MS,
-        })
-      );
+    : await requestLiveJudgeVerdict(input, labeledCandidates);
 
   const winnerContestantId = labelToContestantId.get(verdict.winnerLabel);
   if (!winnerContestantId) {
