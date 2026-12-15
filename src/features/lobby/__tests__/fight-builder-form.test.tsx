@@ -137,7 +137,7 @@ describe("FightBuilderForm", () => {
     });
   });
 
-  it("should show out-of-credits alert on 402 and allow switching to Mode 2", async () => {
+  it("should open OutOfCreditsDialog on 402 with both CTAs and switch to Mode 2", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValueOnce(
@@ -159,16 +159,19 @@ describe("FightBuilderForm", () => {
       screen.getByRole("button", { name: /Start AI Show \(1 Credit\)/i })
     );
 
-    const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent(/0 Fight Credits left/i);
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent(/0 Fight Credits left/i);
     expect(
-      screen.getByRole("link", { name: "Top Up Credits" })
-    ).toHaveAttribute("href", "/credits");
+      screen.getByRole("button", { name: "Buy 50 Fights ($5)" })
+    ).toBeInTheDocument();
 
     await user.click(
-      screen.getByRole("button", { name: "Switch to Mode 2 (Free)" })
+      screen.getByRole("button", {
+        name: "Judge 3 Rounds to Earn 1 Free Fight",
+      })
     );
 
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", {
