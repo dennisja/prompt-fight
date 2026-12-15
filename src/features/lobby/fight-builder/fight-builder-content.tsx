@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
+import OutOfCreditsDialog from "@/features/credits/out-of-credits-dialog";
 import ArenaFormatSteps from "@/features/lobby/fight-builder/arena-format-steps";
 import ModeTopicSteps from "@/features/lobby/fight-builder/mode-topic-steps";
 import StagePreview from "@/features/lobby/fight-builder/stage-preview";
@@ -63,6 +64,7 @@ export default function FightBuilderContent({
   const [topic, setTopic] = useState("");
   const [topicError, setTopicError] = useState<string | undefined>();
   const [feedback, setFeedback] = useState<SubmitFeedback>(null);
+  const [isOutOfCreditsOpen, setIsOutOfCreditsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const selectedFormat = getArenaFormat(formatId);
@@ -133,6 +135,7 @@ export default function FightBuilderContent({
         kind: "out_of_credits",
         message: outcome.message ?? TEXT.outOfCreditsFallback,
       });
+      setIsOutOfCreditsOpen(true);
       return;
     }
     if (outcome.kind === "error") {
@@ -143,6 +146,12 @@ export default function FightBuilderContent({
       return;
     }
     router.push(`/matches/${outcome.matchId}`);
+  }
+
+  function handleSwitchToMode2(): void {
+    setMode("human_judge");
+    setFeedback(null);
+    setIsOutOfCreditsOpen(false);
   }
 
   return (
@@ -213,10 +222,7 @@ export default function FightBuilderContent({
               feedback?.kind === "out_of_credits" ? feedback.message : null
             }
             submitError={feedback?.kind === "error" ? feedback.message : null}
-            onSwitchToMode2={() => {
-              setMode("human_judge");
-              setFeedback(null);
-            }}
+            onSwitchToMode2={handleSwitchToMode2}
           />
         </form>
         <aside className="lg:sticky lg:top-20 lg:col-span-5">
@@ -229,6 +235,13 @@ export default function FightBuilderContent({
           />
         </aside>
       </div>
+
+      <OutOfCreditsDialog
+        isOpen={isOutOfCreditsOpen}
+        onClose={() => setIsOutOfCreditsOpen(false)}
+        message={feedback?.kind === "out_of_credits" ? feedback.message : null}
+        onSwitchToMode2={handleSwitchToMode2}
+      />
     </main>
   );
 }
