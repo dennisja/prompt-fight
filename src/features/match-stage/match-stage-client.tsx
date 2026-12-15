@@ -1,5 +1,9 @@
 "use client";
 
+import { useState } from "react";
+
+import ModelGuessBoard from "@/features/unmasking/model-guess-board";
+import UnmaskingCeremony from "@/features/unmasking/unmasking-ceremony";
 import {
   getArenaFormat,
   getArenaPack,
@@ -12,6 +16,7 @@ import type {
   SerializedContestant,
   SerializedMatch,
   SerializedMatchRound,
+  SubmitModelGuessesResult,
 } from "@/lib/matches";
 import {
   Badge,
@@ -80,8 +85,16 @@ export default function MatchStageClient({
     triggerNextRound,
     submitJudgment,
     selectRound,
+    revealUnmaskedMatch,
     clearError,
   } = useMatchController({ initialMatch, initialMode2JudgedRoundsCount });
+  const [unmaskResult, setUnmaskResult] =
+    useState<SubmitModelGuessesResult | null>(null);
+
+  function handleUnmasked(result: SubmitModelGuessesResult): void {
+    setUnmaskResult(result);
+    revealUnmaskedMatch(result.match);
+  }
 
   const { match } = state;
   const arena = getArenaPack(match.arenaId as ArenaId);
@@ -204,6 +217,24 @@ export default function MatchStageClient({
                 match={match}
                 mode2JudgedRoundsCount={state.mode2JudgedRoundsCount}
                 lastEarnBackGrant={state.lastEarnBackGrant}
+                unmaskingSlot={
+                  <div data-testid="unmasking-ceremony-slot">
+                    {unmaskResult ? (
+                      <UnmaskingCeremony
+                        result={unmaskResult}
+                        shareSlug={match.shareSlug}
+                        judgePersonaName={judgePersona.name}
+                      />
+                    ) : (
+                      <ModelGuessBoard
+                        matchId={match.id}
+                        contestants={match.contestants}
+                        judgePersonaName={judgePersona.name}
+                        onUnmasked={handleUnmasked}
+                      />
+                    )}
+                  </div>
+                }
               />
             ) : null}
           </div>

@@ -51,6 +51,7 @@ export type UseMatchControllerResult = {
   triggerNextRound: () => Promise<boolean>;
   submitJudgment: (input: SubmitJudgmentPayload) => Promise<boolean>;
   selectRound: (index: number) => void;
+  revealUnmaskedMatch: (match: SerializedMatch) => void;
   clearError: () => void;
 };
 
@@ -160,6 +161,10 @@ export function useMatchController({
     dispatch({ type: "SELECT_ROUND", index });
   }, []);
 
+  const revealUnmaskedMatch = useCallback((match: SerializedMatch): void => {
+    dispatch({ type: "REVEAL_UNMASKED_MATCH", match });
+  }, []);
+
   const clearError = useCallback((): void => {
     dispatch({ type: "CLEAR_ERROR" });
   }, []);
@@ -173,6 +178,7 @@ export function useMatchController({
     triggerNextRound,
     submitJudgment,
     selectRound,
+    revealUnmaskedMatch,
     clearError,
   };
 }
