@@ -65,6 +65,16 @@ export function toDirectModelId(
   return stripped;
 }
 
+export function toOpenRouterModelId(
+  provider: AiProviderId | null,
+  modelId: string
+): string {
+  if (modelId.includes("/") || !provider) {
+    return modelId;
+  }
+  return `${PROVIDER_PREFIXES[provider]}${modelId}`;
+}
+
 export type ResolveProviderModelInput = {
   provider?: AiProviderId;
   modelId: string;
@@ -103,7 +113,10 @@ export function resolveProviderModel(
   }
 
   if (env.OPENROUTER_API_KEY) {
-    return createOpenRouterModel(input.modelId, rawEnv);
+    return createOpenRouterModel(
+      toOpenRouterModelId(provider, input.modelId),
+      rawEnv
+    );
   }
 
   const expectedKey = provider

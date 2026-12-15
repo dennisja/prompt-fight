@@ -36,6 +36,7 @@ export {
   inferProviderFromModelId,
   resolveProviderModel,
   toDirectModelId,
+  toOpenRouterModelId,
   type ResolveProviderModelInput,
 } from "./model-resolver";
 export {
@@ -47,6 +48,7 @@ export {
   createOpenRouterModel,
   generateOpenRouterText,
   getAiProvider,
+  getProviderModelId,
   isAiProviderId,
   shuffleArray,
   type AiProviderConfig,

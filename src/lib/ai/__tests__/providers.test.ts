@@ -6,10 +6,12 @@ import {
   assignMatchLineup,
   createOpenRouterModel,
   getAiProvider,
+  getProviderModelId,
   inferProviderFromModelId,
   isAiProviderId,
   resolveProviderModel,
   toDirectModelId,
+  toOpenRouterModelId,
   type AiProviderId,
 } from "@/lib/ai";
 
@@ -22,13 +24,21 @@ function createSeededRng(seed: number): () => number {
 }
 
 describe("AI providers and cross-judge lineup", () => {
-  it("should expose metadata and guards for all 4 providers", () => {
+  it("should expose metadata, defaults, env overrides, and guards for all 4 providers", () => {
     expect(AI_PROVIDER_IDS).toEqual(["openai", "gemini", "grok", "claude"]);
-    expect(AI_PROVIDERS.openai.defaultModelId).toBe("openai/gpt-4o-mini");
-    expect(AI_PROVIDERS.gemini.defaultModelId).toBe("google/gemini-2.5-flash");
-    expect(AI_PROVIDERS.grok.defaultModelId).toBe("x-ai/grok-3-mini");
-    expect(AI_PROVIDERS.claude.defaultModelId).toBe(
-      "anthropic/claude-3.5-haiku"
+    expect(AI_PROVIDERS.openai.defaultModelId).toBe("gpt-5.4-mini");
+    expect(AI_PROVIDERS.gemini.defaultModelId).toBe("gemini-3.8-flash");
+    expect(AI_PROVIDERS.grok.defaultModelId).toBe("grok-4.20-non-reasoning");
+    expect(AI_PROVIDERS.claude.defaultModelId).toBe("claude-haiku-5-5");
+
+    expect(
+      getProviderModelId("gemini", {
+        NODE_ENV: "test",
+        GEMINI_MODEL: "gemini-3.5-flash-lite",
+      })
+    ).toBe("gemini-3.5-flash-lite");
+    expect(getProviderModelId("openai", { NODE_ENV: "test" })).toBe(
+      "gpt-5.4-mini"
     );
 
     expect(isAiProviderId("claude")).toBe(true);
@@ -65,13 +75,13 @@ describe("AI providers and cross-judge lineup", () => {
 
   it("should throw a clear error when OPENROUTER_API_KEY is missing and create a model when set", () => {
     expect(() =>
-      createOpenRouterModel("openai/gpt-4o-mini", {
+      createOpenRouterModel("openai/gpt-5.4-mini", {
         NODE_ENV: "test",
         AI_MOCK_MODE: "false",
       })
     ).toThrow("OPENROUTER_API_KEY is required");
 
-    const model = createOpenRouterModel("anthropic/claude-3.5-haiku", {
+    const model = createOpenRouterModel("anthropic/claude-haiku-5-5", {
       NODE_ENV: "test",
       OPENROUTER_API_KEY: "sk-or-test-key",
       NEXT_PUBLIC_APP_URL: "https://promptfight.example",
@@ -81,45 +91,63 @@ describe("AI providers and cross-judge lineup", () => {
   });
 
   it("should resolve direct provider models when native API keys are set and fall back to OpenRouter otherwise", () => {
-    expect(inferProviderFromModelId("openai/gpt-4o-mini")).toBe("openai");
-    expect(inferProviderFromModelId("gemini-2.5-flash")).toBe("gemini");
-    expect(inferProviderFromModelId("x-ai/grok-3-mini")).toBe("grok");
-    expect(inferProviderFromModelId("anthropic/claude-3.5-haiku")).toBe(
-      "claude"
-    );
+    expect(inferProviderFromModelId("gpt-5.4-mini")).toBe("openai");
+    expect(inferProviderFromModelId("gemini-3.8-flash")).toBe("gemini");
+    expect(inferProviderFromModelId("grok-4.20-non-reasoning")).toBe("grok");
+    expect(inferProviderFromModelId("claude-haiku-5-5")).toBe("claude");
     expect(inferProviderFromModelId("custom/unknown")).toBeNull();
 
-    expect(toDirectModelId("openai", "openai/gpt-4o-mini")).toBe("gpt-4o-mini");
-    expect(toDirectModelId("gemini", "google/gemini-2.5-flash")).toBe(
-      "gemini-2.5-flash"
+    expect(toDirectModelId("openai", "openai/gpt-5.4-mini")).toBe(
+      "gpt-5.4-mini"
     );
-    expect(toDirectModelId("grok", "x-ai/grok-3-mini")).toBe("grok-3-mini");
-    expect(toDirectModelId("claude", "anthropic/claude-3.5-haiku")).toBe(
-      "claude-3-5-haiku-latest"
+    expect(toDirectModelId("gemini", "google/gemini-3.8-flash")).toBe(
+      "gemini-3.8-flash"
+    );
+    expect(toDirectModelId("grok", "x-ai/grok-4.20-non-reasoning")).toBe(
+      "grok-4.20-non-reasoning"
+    );
+    expect(toDirectModelId("claude", "claude-haiku-5-5")).toBe(
+      "claude-haiku-5-5"
+    );
+
+    expect(toOpenRouterModelId("openai", "gpt-5.4-mini")).toBe(
+      "openai/gpt-5.4-mini"
+    );
+    expect(toOpenRouterModelId("gemini", "gemini-3.8-flash")).toBe(
+      "google/gemini-3.8-flash"
+    );
+    expect(toOpenRouterModelId("grok", "grok-4.20-non-reasoning")).toBe(
+      "x-ai/grok-4.20-non-reasoning"
+    );
+    expect(toOpenRouterModelId("claude", "claude-haiku-5-5")).toBe(
+      "anthropic/claude-haiku-5-5"
+    );
+    expect(toOpenRouterModelId("claude", "anthropic/claude-haiku-5-5")).toBe(
+      "anthropic/claude-haiku-5-5"
     );
 
     const openaiModel = resolveProviderModel(
-      { provider: "openai", modelId: "openai/gpt-4o-mini" },
+      { provider: "openai", modelId: "gpt-5.4-mini" },
       { NODE_ENV: "test", OPENAI_API_KEY: "sk-openai-test" }
     );
     const geminiModel = resolveProviderModel(
-      { provider: "gemini", modelId: "google/gemini-2.5-flash" },
+      { provider: "gemini", modelId: "gemini-3.8-flash" },
       { NODE_ENV: "test", GEMINI_API_KEY: "gemini-test" }
     );
     const geminiAliasModel = resolveProviderModel(
-      { provider: "gemini", modelId: "google/gemini-2.5-flash" },
+      { provider: "gemini", modelId: "gemini-3.8-flash" },
       { NODE_ENV: "test", GOOGLE_GENERATIVE_AI_API_KEY: "google-test" }
     );
     const grokModel = resolveProviderModel(
-      { provider: "grok", modelId: "x-ai/grok-3-mini" },
+      { provider: "grok", modelId: "grok-4.20-non-reasoning" },
       { NODE_ENV: "test", XAI_API_KEY: "xai-test" }
     );
     const claudeModel = resolveProviderModel(
-      { provider: "claude", modelId: "anthropic/claude-3.5-haiku" },
+      { provider: "claude", modelId: "claude-haiku-5-5" },
       { NODE_ENV: "test", ANTHROPIC_API_KEY: "sk-ant-test" }
     );
     const openrouterFallback = resolveProviderModel(
-      { provider: "claude", modelId: "anthropic/claude-3.5-haiku" },
+      { provider: "claude", modelId: "claude-haiku-5-5" },
       { NODE_ENV: "test", OPENROUTER_API_KEY: "sk-or-fallback" }
     );
 
@@ -132,7 +160,7 @@ describe("AI providers and cross-judge lineup", () => {
 
     expect(() =>
       resolveProviderModel(
-        { provider: "claude", modelId: "anthropic/claude-3.5-haiku" },
+        { provider: "claude", modelId: "claude-haiku-5-5" },
         { NODE_ENV: "test", AI_MOCK_MODE: "false" }
       )
     ).toThrow(/ANTHROPIC_API_KEY/);

@@ -22,27 +22,41 @@ export const AI_PROVIDERS: Record<AiProviderId, AiProviderConfig> = {
     id: "openai",
     displayName: "OpenAI",
     shortName: "GPT",
-    defaultModelId: "openai/gpt-4o-mini",
+    defaultModelId: "gpt-5.4-mini",
   },
   gemini: {
     id: "gemini",
     displayName: "Google Gemini",
     shortName: "Gemini",
-    defaultModelId: "google/gemini-2.5-flash",
+    defaultModelId: "gemini-3.8-flash",
   },
   grok: {
     id: "grok",
     displayName: "xAI Grok",
     shortName: "Grok",
-    defaultModelId: "x-ai/grok-3-mini",
+    defaultModelId: "grok-4.20-non-reasoning",
   },
   claude: {
     id: "claude",
     displayName: "Anthropic Claude",
     shortName: "Claude",
-    defaultModelId: "anthropic/claude-3.5-haiku",
+    defaultModelId: "claude-haiku-5-5",
   },
 };
+
+export function getProviderModelId(
+  provider: AiProviderId,
+  rawEnv: NodeJS.ProcessEnv = process.env
+): string {
+  const env = getEnv(rawEnv);
+  const overrideMap: Record<AiProviderId, string | undefined> = {
+    openai: env.OPENAI_MODEL,
+    gemini: env.GEMINI_MODEL,
+    grok: env.XAI_MODEL,
+    claude: env.ANTHROPIC_MODEL,
+  };
+  return overrideMap[provider] ?? AI_PROVIDERS[provider].defaultModelId;
+}
 
 export const AI_PROVIDER_LIST: readonly AiProviderConfig[] =
   AI_PROVIDER_IDS.map((id) => AI_PROVIDERS[id]);
@@ -104,7 +118,8 @@ export function shuffleArray<T>(
  * remaining 4th provider as the independent Judge so no provider judges itself.
  */
 export function assignMatchLineup(
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  rawEnv: NodeJS.ProcessEnv = process.env
 ): MatchLineup {
   const shuffledProviders = shuffleArray(AI_PROVIDER_IDS, rng);
   const mascots = pickRandomMascots(3, rng);
@@ -125,26 +140,26 @@ export function assignMatchLineup(
         mascotId: m0.id,
         displayName: m0.name,
         provider: p0,
-        modelId: AI_PROVIDERS[p0].defaultModelId,
+        modelId: getProviderModelId(p0, rawEnv),
       },
       {
         slotIndex: 1,
         mascotId: m1.id,
         displayName: m1.name,
         provider: p1,
-        modelId: AI_PROVIDERS[p1].defaultModelId,
+        modelId: getProviderModelId(p1, rawEnv),
       },
       {
         slotIndex: 2,
         mascotId: m2.id,
         displayName: m2.name,
         provider: p2,
-        modelId: AI_PROVIDERS[p2].defaultModelId,
+        modelId: getProviderModelId(p2, rawEnv),
       },
     ],
     judge: {
       provider: judgeProvider,
-      modelId: AI_PROVIDERS[judgeProvider].defaultModelId,
+      modelId: getProviderModelId(judgeProvider, rawEnv),
     },
   };
 }
