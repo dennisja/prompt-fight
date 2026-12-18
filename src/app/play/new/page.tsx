@@ -26,6 +26,7 @@ type NewFightSearchParams = {
   arena?: string | string[];
   format?: string | string[];
   mode?: string | string[];
+  resume?: string | string[];
 };
 
 function readFirstParam(
@@ -69,18 +70,22 @@ export default async function NewFightPage({
   searchParams,
 }: NewFightPageProps) {
   const params = await searchParams;
-  const initialArenaId = resolveInitialArena(readFirstParam(params.arena));
-  const initialFormatId = resolveInitialFormat(
-    initialArenaId,
-    readFirstParam(params.format)
-  );
-  const initialMode = resolveInitialMode(readFirstParam(params.mode));
+  const rawArena = readFirstParam(params.arena);
+  const rawFormat = readFirstParam(params.format);
+  const rawMode = readFirstParam(params.mode);
+  const shouldResumeDraft = readFirstParam(params.resume) === "1";
+  const hasExplicitParams = Boolean(rawArena || rawFormat || rawMode);
+
+  const initialArenaId = resolveInitialArena(rawArena);
+  const initialFormatId = resolveInitialFormat(initialArenaId, rawFormat);
+  const initialMode = resolveInitialMode(rawMode);
 
   return (
     <FightBuilderForm
       initialArenaId={initialArenaId}
       initialFormatId={initialFormatId}
       initialMode={initialMode}
+      allowDraftRestore={shouldResumeDraft || !hasExplicitParams}
     />
   );
 }

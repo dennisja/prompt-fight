@@ -36,6 +36,9 @@ const NAV_LINKS: readonly NavLinkItem[] = [
   { href: "/", label: TEXT.nav.arenas },
   { href: "/play/new", label: TEXT.nav.newFight },
   { href: "/credits", label: TEXT.nav.credits },
+];
+
+const DEV_NAV_LINKS: readonly NavLinkItem[] = [
   { href: "/ui", label: TEXT.nav.uiKit },
 ];
 
@@ -53,12 +56,17 @@ function isLinkActive(pathname: string, href: string): boolean {
 
 export type AppHeaderProps = {
   user: AppHeaderUser | null;
+  showDevLinks?: boolean;
 };
 
-export default function AppHeader({ user }: AppHeaderProps) {
+export default function AppHeader({
+  user,
+  showDevLinks = false,
+}: AppHeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const navLinks = showDevLinks ? [...NAV_LINKS, ...DEV_NAV_LINKS] : NAV_LINKS;
 
   async function handleSignOut(): Promise<void> {
     setIsSigningOut(true);
@@ -94,7 +102,7 @@ export default function AppHeader({ user }: AppHeaderProps) {
             aria-label={TEXT.navAriaLabel}
             className="flex flex-wrap items-center gap-1 sm:gap-1.5"
           >
-            {NAV_LINKS.map((item) => {
+            {navLinks.map((item) => {
               const isActive = isLinkActive(pathname, item.href);
               return (
                 <Link

@@ -26,7 +26,10 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.120",
+    "@ai-sdk/google": "^4.0.139",
     "@ai-sdk/openai": "^4.0.134",
+    "@ai-sdk/xai": "^5.0.62",
     "@prisma/client": "^6.19.3",
     "ai": "^7.1.5",
     "better-auth": "^1.7.30",

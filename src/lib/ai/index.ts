@@ -32,6 +32,14 @@ export {
   type MockJudgeVerdict,
 } from "./mock-provider";
 export {
+  generateProviderText,
+  inferProviderFromModelId,
+  resolveProviderModel,
+  toDirectModelId,
+  toOpenRouterModelId,
+  type ResolveProviderModelInput,
+} from "./model-resolver";
+export {
   AI_PROVIDER_IDS,
   AI_PROVIDER_LIST,
   AI_PROVIDERS,
@@ -40,6 +48,7 @@ export {
   createOpenRouterModel,
   generateOpenRouterText,
   getAiProvider,
+  getProviderModelId,
   isAiProviderId,
   shuffleArray,
   type AiProviderConfig,

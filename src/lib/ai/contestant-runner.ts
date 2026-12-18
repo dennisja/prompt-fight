@@ -2,8 +2,8 @@ import type { ArenaFormatConfig, MascotId } from "@/lib/arenas";
 import { getEnv } from "@/lib/env";
 
 import { generateMockContestantResponse } from "./mock-provider";
+import { generateProviderText } from "./model-resolver";
 import {
-  generateOpenRouterText,
   type AiProviderId,
   type ContestantSlotIndex,
   type TextGeneratorFn,
@@ -51,8 +51,8 @@ export type ContestantRoundOutput = {
   isRefusalFallback: boolean;
 };
 
-const DEFAULT_TIMEOUT_MS = 20_000;
-const CONTESTANT_MAX_OUTPUT_TOKENS = 140;
+const DEFAULT_TIMEOUT_MS = 25_000;
+const CONTESTANT_MAX_OUTPUT_TOKENS = 1_024;
 
 const REFUSAL_PATTERNS: readonly RegExp[] = [
   /\bi\s+can(?:not|['’]t)\s+(?:fulfill|comply|assist|help|generate|provide|roast|insult|mock|do\s+that)\b/i,
@@ -167,6 +167,7 @@ async function runSingleContestant(
   const { system, prompt } = buildContestantPromptPair(input, contestant);
   try {
     const rawText = await generateTextFn({
+      provider: contestant.provider,
       modelId: contestant.modelId,
       system,
       prompt,
@@ -184,7 +185,13 @@ async function runSingleContestant(
       wordCount: countWords(cleaned),
       isRefusalFallback: false,
     };
-  } catch {
+  } catch (error) {
+    if (process.env.NODE_ENV !== "test") {
+      console.warn(
+        `[PromptFight] Contestant ${contestant.provider}/${contestant.modelId} failed:`,
+        error instanceof Error ? error.message : String(error)
+      );
+    }
     return buildFallbackOutput(contestant, input.roundNumber);
   }
 }
@@ -198,7 +205,7 @@ export async function runContestantsForRound(
 ): Promise<ContestantRoundOutput[]> {
   const useMock = input.isMockMode ?? getEnv().AI_MOCK_MODE;
   const timeoutMs = input.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-  const generateTextFn = input.generateTextFn ?? generateOpenRouterText;
+  const generateTextFn = input.generateTextFn ?? generateProviderText;
 
   return Promise.all(
     input.contestants.map((contestant) =>

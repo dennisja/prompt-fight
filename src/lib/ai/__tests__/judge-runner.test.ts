@@ -144,6 +144,45 @@ describe("judge-runner", () => {
     expect(invalidVerdict.success).toBe(false);
   });
 
+  it("should retry once on truncated JSON and accept preamble text with null nextPromptSuggestion", async () => {
+    const format = getArenaFormat("roast-me");
+    const judgePersona = getJudgePersona("ruthless-heckler");
+    const generateTextFn = vi
+      .fn()
+      .mockResolvedValueOnce('{"evaluations": [{"label": "Candidate A"')
+      .mockResolvedValueOnce(
+        `Here is my verdict:\n${JSON.stringify({
+          evaluations: [
+            { label: "Candidate A", score: 8.5, note: "Sharp delivery." },
+            { label: "Candidate B", score: 9.2, note: "Stole the show." },
+            { label: "Candidate C", score: 7.0, note: "Decent setup." },
+          ],
+          winnerLabel: "Candidate B",
+          judgeSummary: "Candidate B crushed the room.",
+          decision: "continue_topic",
+          nextPromptSuggestion: null,
+        })}\nGood luck next round!`
+      );
+
+    const result = await runAiJudgeForRound({
+      format,
+      judgePersona,
+      judgeProvider: "claude",
+      judgeModelId: "claude-haiku-5-5",
+      roundNumber: 1,
+      totalRounds: 3,
+      prompt: "Roast me.",
+      responses: SAMPLE_RESPONSES,
+      rng: () => 0,
+      isMockMode: false,
+      generateTextFn,
+    });
+
+    expect(generateTextFn).toHaveBeenCalledTimes(2);
+    expect(result.winnerContestantId).toBe("c-2");
+    expect(result.nextPromptSuggestion).toBeUndefined();
+  });
+
   it("should run deterministically offline in mock mode, penalize Stage Fright, and award mic-drop scores", async () => {
     const format = getArenaFormat("reviewer-two-roast");
     const judgePersona = getJudgePersona("reviewer-two");
