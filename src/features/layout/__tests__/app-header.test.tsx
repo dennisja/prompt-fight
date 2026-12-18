@@ -48,13 +48,21 @@ describe("AppHeader", () => {
       "href",
       "/credits"
     );
+    expect(
+      screen.queryByRole("link", { name: "UI Kit" })
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Sign In" }));
+    expect(mockPush).toHaveBeenCalledWith("/sign-in");
+  });
+
+  it("should show the UI Kit dev link only when showDevLinks is enabled", () => {
+    render(<AppHeader user={null} showDevLinks />);
+
     expect(screen.getByRole("link", { name: "UI Kit" })).toHaveAttribute(
       "href",
       "/ui"
     );
-
-    await user.click(screen.getByRole("button", { name: "Sign In" }));
-    expect(mockPush).toHaveBeenCalledWith("/sign-in");
   });
 
   it("should render live credit balance badge and sign out signed-in users", async () => {

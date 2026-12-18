@@ -64,7 +64,10 @@ export default async function RootLayout({ children }: RootLayoutProps) {
           {TEXT.skipToContent}
         </a>
 
-        <AppHeader user={headerUser} />
+        <AppHeader
+          user={headerUser}
+          showDevLinks={process.env.NODE_ENV === "development"}
+        />
 
         <div id="main-content" className="flex flex-1 flex-col">
           {children}
