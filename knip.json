@@ -1,7 +1,8 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
-    "src/app/**/{page,layout,not-found,error,global-error,loading,template,default,route,opengraph-image}.{ts,tsx}"
+    "src/app/**/{page,layout,not-found,error,global-error,loading,template,default,route,opengraph-image}.{ts,tsx}",
+    "src/ui/{index.ts,icons.ts,tokens/*.ts,providers/*.tsx,primitives/*.tsx,stage/*.tsx}"
   ],
   "project": ["src/**/*.{ts,tsx,css}", "*.{ts,tsx,mjs,js}"]
 }
