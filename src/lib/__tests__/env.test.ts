@@ -17,6 +17,25 @@ describe("getEnv", () => {
       "postgresql://postgres:postgres@localhost:5432/prompt_fight?schema=public"
     );
     expect(env.OPENROUTER_API_KEY).toBeUndefined();
+    expect(env.GOOGLE_CLIENT_ID).toBeUndefined();
+    expect(env.GOOGLE_CLIENT_SECRET).toBeUndefined();
+    expect(env.GITHUB_CLIENT_ID).toBeUndefined();
+    expect(env.GITHUB_CLIENT_SECRET).toBeUndefined();
+  });
+
+  it("should trim optional OAuth provider credentials when provided", () => {
+    const env = getEnv({
+      NODE_ENV: "development",
+      GOOGLE_CLIENT_ID: "  google-id  ",
+      GOOGLE_CLIENT_SECRET: "  google-secret  ",
+      GITHUB_CLIENT_ID: "  github-id  ",
+      GITHUB_CLIENT_SECRET: "  ",
+    });
+
+    expect(env.GOOGLE_CLIENT_ID).toBe("google-id");
+    expect(env.GOOGLE_CLIENT_SECRET).toBe("google-secret");
+    expect(env.GITHUB_CLIENT_ID).toBe("github-id");
+    expect(env.GITHUB_CLIENT_SECRET).toBeUndefined();
   });
 
   it("should accept postgresql:// and postgres:// DATABASE_URL protocols", () => {
