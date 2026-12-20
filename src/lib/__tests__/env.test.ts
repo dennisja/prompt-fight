@@ -6,14 +6,34 @@ describe("getEnv", () => {
   it("should apply safe defaults when optional variables are omitted or blank", () => {
     const env = getEnv({
       NODE_ENV: "test",
+      DATABASE_URL: "   ",
       OPENROUTER_API_KEY: "   ",
     });
 
     expect(env.NODE_ENV).toBe("test");
     expect(env.NEXT_PUBLIC_APP_URL).toBe("http://localhost:3000");
     expect(env.AI_MOCK_MODE).toBe(false);
+    expect(env.DATABASE_URL).toBe(
+      "postgresql://postgres:postgres@localhost:5432/prompt_fight?schema=public"
+    );
     expect(env.OPENROUTER_API_KEY).toBeUndefined();
-    expect(env.DATABASE_URL).toBeUndefined();
+  });
+
+  it("should accept postgresql:// and postgres:// DATABASE_URL protocols", () => {
+    expect(
+      getEnv({
+        NODE_ENV: "production",
+        DATABASE_URL:
+          "postgresql://user:secret@containers.railway.app:6543/railway",
+      }).DATABASE_URL
+    ).toBe("postgresql://user:secret@containers.railway.app:6543/railway");
+
+    expect(
+      getEnv({
+        NODE_ENV: "development",
+        DATABASE_URL: "postgres://postgres:postgres@localhost:5432/test_db",
+      }).DATABASE_URL
+    ).toBe("postgres://postgres:postgres@localhost:5432/test_db");
   });
 
   it("should parse AI_MOCK_MODE truthy and falsy string flags accurately", () => {
@@ -31,13 +51,27 @@ describe("getEnv", () => {
     ).toBe(false);
   });
 
-  it("should reject malformed URLs and invalid boolean flags", () => {
+  it("should reject malformed URLs, non-Postgres DATABASE_URLs, and invalid boolean flags", () => {
     expect(() =>
       getEnv({
         NODE_ENV: "development",
         NEXT_PUBLIC_APP_URL: "not-a-valid-url",
       })
     ).toThrow(/NEXT_PUBLIC_APP_URL/);
+
+    expect(() =>
+      getEnv({
+        NODE_ENV: "development",
+        DATABASE_URL: "http://localhost:5432/prompt_fight",
+      })
+    ).toThrow(/DATABASE_URL/);
+
+    expect(() =>
+      getEnv({
+        NODE_ENV: "development",
+        DATABASE_URL: "not-a-database-url",
+      })
+    ).toThrow(/DATABASE_URL/);
 
     expect(() =>
       getEnv({

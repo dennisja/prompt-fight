@@ -27,6 +27,16 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Validate Prisma schema
+        run: pnpm prisma validate
+        env:
+          DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/prompt_fight?schema=public"
+
+      - name: Generate Prisma client
+        run: pnpm prisma generate
+        env:
+          DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/prompt_fight?schema=public"
+
       - name: Type check
         run: pnpm type-check
 
