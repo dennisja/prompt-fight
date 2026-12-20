@@ -11,8 +11,8 @@ PromptFight already has a reusable primitive or stage component in `src/ui/` (`@
 
 ## Step 1 — Check the atomic component table
 
-These components replace common raw HTML elements. Always use them instead
-of their raw equivalents. Add a row whenever a new shared primitive is built in `src/ui/`.
+These components replace common raw HTML elements and stage patterns. Always use them
+instead of their raw equivalents. Add a row whenever a new shared component is built in `src/ui/`.
 
 | Instead of raw… | Use | Import from | Key props |
 | --------------- | --- | ----------- | --------- |
@@ -21,16 +21,21 @@ of their raw equivalents. Add a row whenever a new shared primitive is built in 
 | Status / pill `<span>` | `Badge` | `@/ui` | `variant`, `size`, `icon` |
 | `<input>` | `Input` | `@/ui` | `label`, `helperText`, `errorMessage`, `maxWords`, `counterText` |
 | `<textarea>` | `Textarea` | `@/ui` | `label`, `helperText`, `errorMessage`, `maxWords`, `counterText` |
-| Filter / reaction toggle `<button>` | `PillTag` | `@/ui` | `isSelected`, `onSelectedChange`, `size`, `icon` |
+| Filter / quick-pick toggle `<button>` | `PillTag` | `@/ui` | `isSelected`, `onSelectedChange`, `size`, `icon` |
 | Native `title` attribute | `Tooltip` | `@/ui` | `content`, `side`, `isDisabled` |
 | Modal `<dialog>` / overlay | `Dialog` | `@/ui` | `isOpen`, `onClose`, `title`, `description`, `footer`, `size` |
 | Tab switcher / `role="tablist"` | `Tabs` | `@/ui` | `items`, `value`, `defaultValue`, `onValueChange`, `isFullWidth` |
-
-Upcoming theatrical components in `src/ui/stage/` (`StageFrame`, `StageThemePicker`, `ContestantSlot`, `SpeechBubble`, `ScorePaddle`, `ReactionStamp`) also export through `@/ui`.
+| Inline mascot / prop `<svg>` | `MascotAvatar` / `StagePropSvg` | `@/ui` | `mascotId`, `size`, `label`, `theme` |
+| Match stage wrapper `<section>` | `StageFrame` | `@/ui` | `title`, `arenaLabel`, `subtitle`, `currentRound`, `totalRounds`, `headerActions` |
+| Theme toggle bar | `StageThemePicker` | `@/ui` | `value`, `onChange`, `size`, `ariaLabel` |
+| Contestant podium / card | `ContestantSlot` | `@/ui` | `mascotId`, `displayName`, `totalScore`, `isWinner`, `unmaskedProvider` |
+| Contestant quote / response card | `SpeechBubble` | `@/ui` | `content`, `speakerName`, `roundLabel`, `isWinner`, `revealProgress`, `animateReveal` |
+| Round score display | `ScorePaddle` | `@/ui` | `score`, `isRevealed`, `judgeLabel`, `size` |
+| Mode 2 "Why" reaction badge/button | `ReactionStamp` | `@/ui` | `stampId`, `isSelected`, `onToggle`, `count`, `size` |
 
 ## Step 2 — Scan `src/ui/` and `src/features/`
 
-The table covers atomic primitives. For anything else, **always search
+The table covers atomic primitives and stage components. For anything else, **always search
 `src/ui/` and `src/features/` before creating a new component**:
 
 ```
